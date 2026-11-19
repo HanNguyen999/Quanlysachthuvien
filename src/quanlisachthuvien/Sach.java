@@ -1,35 +1,29 @@
-    /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package quanlisachthuvien;
 
-/**
- *
- * @author LENOVO V15 G2 ITL
- */
+import java.time.Year;
+
 public class Sach {
-    // Yêu cầu 1: Khai báo các thuộc tính (attributes) với tính đóng gói (private)
+    // Yêu cầu 1: Tất cả các thuộc tính khai báo với từ khóa private
     private String maSach;
     private String tieuDe;
     private String tacGia;
     private int namXuatBan;
     private int soLuong;
 
-    // Constructor không tham số
+    // Constructor mặc định (không tham số)
     public Sach() {
     }
 
-    // Constructor đầy đủ tham số
+    // Yêu cầu 4: Constructor có đầy đủ tham số (gọi qua setter để tận dụng kiểm tra điều kiện)
     public Sach(String maSach, String tieuDe, String tacGia, int namXuatBan, int soLuong) {
         this.maSach = maSach;
         this.tieuDe = tieuDe;
         this.tacGia = tacGia;
-        this.namXuatBan = namXuatBan;
-        this.soLuong = soLuong;
+        setNamXuatBan(namXuatBan);
+        setSoLuong(soLuong);
     }
 
-    // Các phương thức Getter và Setter
+    // Yêu cầu 2 & 3: Đầy đủ public getters và setters kèm ràng buộc dữ liệu
     public String getMaSach() {
         return maSach;
     }
@@ -58,19 +52,29 @@ public class Sach {
         return namXuatBan;
     }
 
+    // Yêu cầu 3a: Kiểm tra năm xuất bản > 0 và <= năm hiện tại
     public void setNamXuatBan(int namXuatBan) {
-        this.namXuatBan = namXuatBan;
+        int currentYear = Year.now().getValue();
+        if (namXuatBan > 0 && namXuatBan <= currentYear) {
+            this.namXuatBan = namXuatBan;
+        } else {
+            System.out.println("Lỗi: Năm xuất bản (" + namXuatBan + ") không hợp lệ! Phải từ 1 đến " + currentYear + ".");
+        }
     }
 
     public int getSoLuong() {
         return soLuong;
     }
 
+    // Yêu cầu 3b: Kiểm tra số lượng không âm (>= 0)
     public void setSoLuong(int soLuong) {
-        this.soLuong = soLuong;
+        if (soLuong >= 0) {
+            this.soLuong = soLuong;
+        } else {
+            System.out.println("Lỗi: Số lượng (" + soLuong + ") không hợp lệ! Số lượng phải >= 0.");
+        }
     }
 
-    // Yêu cầu 2: Phương thức hiển thị thông tin chi tiết của một cuốn sách
     public void hienThiThongTin() {
         System.out.printf("Mã sách: %-8s | Tiêu đề: %-25s | Tác giả: %-18s | Năm XB: %-6d | Số lượng: %d\n",
                 maSach, tieuDe, tacGia, namXuatBan, soLuong);
