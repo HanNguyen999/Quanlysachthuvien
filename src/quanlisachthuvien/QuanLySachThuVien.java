@@ -1,3 +1,4 @@
+
 package quanlisachthuvien;
 
 import java.util.ArrayList;
@@ -45,10 +46,11 @@ public class QuanLySachThuVien {
                 demSTK++;
             }
         }
-
+        double tongTatCaSach = tongTienSGK + tongTienSTK;
         System.out.println("\n=== THONG KE ===");
         System.out.println("Tong thanh tien Sach Giao Khoa: " + tongTienSGK);
         System.out.println("Tong thanh tien Sach Tham Khao: " + tongTienSTK);
+        System.out.println("Tong thanh tien tat ca cac cuon sach: " + tongTatCaSach);
 
         if (demSTK > 0) {
             System.out.println("Trung binh cong don gia Sach Tham Khao: " + (tongDonGiaSTK / demSTK));
@@ -69,5 +71,7 @@ public class QuanLySachThuVien {
         if (!timThay) {
             System.out.println("Khong tim thay Sach Giao Khoa nao cua NXB " + nxbX);
         }
+     
+           
     }
 }
