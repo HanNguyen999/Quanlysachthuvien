@@ -1,77 +1,68 @@
 package quanlisachthuvien;
 
-import java.util.Scanner;
+import java.time.Year;
 
-public abstract class Sach implements IThanhTien {
-    protected String maSach;
-    protected String ngayNhap;
-    protected double donGia;
-    protected int soLuong;
-    protected String nhaXuatBan;
+public abstract class Sach implements ITinhTien {
+    private String maSach;
+    private String tenSach;
+    private String nhaXuatBan;
+    private int namXuatBan;
+    private int soLuong;
+    private double donGia;
 
     public Sach() {
     }
 
-    public Sach(String maSach, String ngayNhap, double donGia, int soLuong, String nhaXuatBan) {
+    public Sach(String maSach, String tenSach, String nhaXuatBan, int namXuatBan, int soLuong, double donGia) {
         this.maSach = maSach;
-        this.ngayNhap = ngayNhap;
-        this.donGia = donGia;
-        this.soLuong = soLuong;
+        this.tenSach = tenSach;
         this.nhaXuatBan = nhaXuatBan;
-    }
-    public String getmaSach (){
-    return maSach;
-}
-    public void setmasach(String maSach){
-    this.maSach=maSach;
-} 
-    public String getngayNhap(){
-    return ngayNhap;
-}
-    public void setmaSach(String maSach){
-    this.maSach=maSach;
-}
-    public double getdonGia(){
-    return donGia;
-}
-    public void setdonGia(double donGia){
-        this.donGia=donGia;
-    }
-    public int getsoLuong(){
-    return soLuong;
-}
-    public void setsoLuong(int soLuong){
-    this.soLuong=soLuong;
-}
-    public String getnhaXuatBan(){
-    return nhaXuatBan;
-    
-}
-    public void setnhaXuatBan(String nhaXuatBan){
-    this.nhaXuatBan=nhaXuatBan;
-}
-
- 
- 
-    public void nhap(Scanner sc) {
-        System.out.print("Nhap ma sach: ");
-        this.maSach = sc.nextLine();
-        System.out.print("Nhap ngay nhap (dd/mm/yyyy): ");
-        this.ngayNhap = sc.nextLine();
-        System.out.print("Nhap don gia: ");
-        this.donGia = Double.parseDouble(sc.nextLine());
-        System.out.print("Nhap so luong: ");
-        this.soLuong = Integer.parseInt(sc.nextLine());
-        System.out.print("Nhap nha xuat ban: ");
-        this.nhaXuatBan = sc.nextLine();
+        setNamXuatBan(namXuatBan);
+        setSoLuong(soLuong);
+        setDonGia(donGia);
     }
 
-    public void xuat() {
-        System.out.print("Ma: " + maSach + " | Ngay: " + ngayNhap
-                + " | Don gia: " + donGia + " | SL: " + soLuong + " | NXB: " + nhaXuatBan);
+    // Getter và Setter
+    public String getMaSach() { return maSach; }
+    public void setMaSach(String maSach) { this.maSach = maSach; }
+
+    public String getTenSach() { return tenSach; }
+    public void setTenSach(String tenSach) { this.tenSach = tenSach; }
+
+    public String getNhaXuatBan() { return nhaXuatBan; }
+    public void setNhaXuatBan(String nhaXuatBan) { this.nhaXuatBan = nhaXuatBan; }
+
+    public int getNamXuatBan() { return namXuatBan; }
+    public void setNamXuatBan(int namXuatBan) {
+        int namHienTai = Year.now().getValue();
+        if (namXuatBan < 1900 || namXuatBan > namHienTai) {
+            throw new IllegalArgumentException("Năm xuất bản phải từ 1900 đến " + namHienTai + "!");
+        }
+        this.namXuatBan = namXuatBan;
     }
 
-    public double tinhThanhTien() {
-        return donGia * soLuong;
+    public int getSoLuong() { return soLuong; }
+    public void setSoLuong(int soLuong) {
+        if (soLuong <= 0) {
+            throw new IllegalArgumentException("Số lượng phải lớn hơn 0!");
+        }
+        this.soLuong = soLuong;
+    }
+
+    public double getDonGia() { return donGia; }
+    public void setDonGia(double donGia) {
+        if (donGia < 0) {
+            throw new IllegalArgumentException("Đơn giá không được âm!");
+        }
+        this.donGia = donGia;
+    }
+
+    // Định dạng dòng để ghi vào file SACH.TXT
+    public abstract String toFileString();
+
+    @Override
+    public String toString() {
+        return String.format("Mã: %-6s | Tên: %-20s | NXB: %-15s | Năm: %d | SL: %-3d | Đơn giá: %,.0f",
+                maSach, tenSach, nhaXuatBan, namXuatBan, soLuong, donGia);
     }
 }

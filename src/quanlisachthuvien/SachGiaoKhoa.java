@@ -1,37 +1,44 @@
-    package quanlisachthuvien;
-
-import java.util.Scanner;
+package quanlisachthuvien;
 
 public class SachGiaoKhoa extends Sach {
-    private String tinhTrang;
+    private String tinhTrang; // "moi" hoặc "cu"
 
     public SachGiaoKhoa() {
+        super();
     }
 
-    public SachGiaoKhoa(String maSach, String ngayNhap, double donGia, int soLuong, String nhaXuatBan, String tinhTrang) {
-        super(maSach, ngayNhap, donGia, soLuong, nhaXuatBan);
-        this.tinhTrang = tinhTrang;
+    public SachGiaoKhoa(String maSach, String tenSach, String nhaXuatBan, int namXuatBan,
+                        int soLuong, double donGia, String tinhTrang) {
+        super(maSach, tenSach, nhaXuatBan, namXuatBan, soLuong, donGia);
+        setTinhTrang(tinhTrang);
     }
 
-    @Override
-    public void nhap(Scanner sc) {
-        super.nhap(sc);
-        System.out.print("Nhap tinh trang (moi/cu): ");
-        this.tinhTrang = sc.nextLine();
-    }
-
-    @Override
-    public void xuat() {
-        super.xuat();
-        System.out.println(" | Tinh trang: " + tinhTrang + " | Thanh tien: " + tinhThanhTien());
+    public String getTinhTrang() { return tinhTrang; }
+    public void setTinhTrang(String tinhTrang) {
+        if (!tinhTrang.equalsIgnoreCase("moi") && !tinhTrang.equalsIgnoreCase("cu")) {
+            throw new IllegalArgumentException("Tình trạng sách giáo khoa chỉ được nhập 'moi' hoặc 'cu'!");
+        }
+        this.tinhTrang = tinhTrang.toLowerCase();
     }
 
     @Override
     public double tinhThanhTien() {
         if (tinhTrang.equalsIgnoreCase("moi")) {
-            return soLuong * donGia;
-        } else {
-            return soLuong * donGia * 0.5;
+            return getSoLuong() * getDonGia();
         }
+        return getSoLuong() * getDonGia() * 0.5;
+    }
+
+    @Override
+    public String toFileString() {
+        return String.format("SGK;%s;%s;%s;%d;%d;%.0f;%s",
+                getMaSach(), getTenSach(), getNhaXuatBan(), getNamXuatBan(),
+                getSoLuong(), getDonGia(), tinhTrang);
+    }
+
+    @Override
+    public String toString() {
+        return "[SGK] " + super.toString() +
+                String.format(" | Tình trạng: %-4s | Thành tiền: %,.0f VNĐ", tinhTrang, tinhThanhTien());
     }
 }
