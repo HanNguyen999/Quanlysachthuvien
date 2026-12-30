@@ -1,5 +1,5 @@
 package quanlisachthuvien;
 
-public interface ITinhTien {
+public interface IThanhtien {
     double tinhThanhTien();
 }

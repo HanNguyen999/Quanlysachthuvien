@@ -1,25 +1,25 @@
 package quanlisachthuvien;
 
-import java.time.Year;
+import java.util.Scanner;
 
-public abstract class Sach implements ITinhTien {
+public abstract class Sach implements IThanhtien {
     private String maSach;
     private String tenSach;
     private String nhaXuatBan;
-    private int namXuatBan;
-    private int soLuong;
+    private String ngayNhap;
     private double donGia;
+    private int soLuong;
 
     public Sach() {
     }
 
-    public Sach(String maSach, String tenSach, String nhaXuatBan, int namXuatBan, int soLuong, double donGia) {
+    public Sach(String maSach, String tenSach, String nhaXuatBan, String ngayNhap, double donGia, int soLuong) {
         this.maSach = maSach;
         this.tenSach = tenSach;
         this.nhaXuatBan = nhaXuatBan;
-        setNamXuatBan(namXuatBan);
-        setSoLuong(soLuong);
+        this.ngayNhap = ngayNhap;
         setDonGia(donGia);
+        setSoLuong(soLuong);
     }
 
     // Getter và Setter
@@ -32,13 +32,15 @@ public abstract class Sach implements ITinhTien {
     public String getNhaXuatBan() { return nhaXuatBan; }
     public void setNhaXuatBan(String nhaXuatBan) { this.nhaXuatBan = nhaXuatBan; }
 
-    public int getNamXuatBan() { return namXuatBan; }
-    public void setNamXuatBan(int namXuatBan) {
-        int namHienTai = Year.now().getValue();
-        if (namXuatBan < 1900 || namXuatBan > namHienTai) {
-            throw new IllegalArgumentException("Năm xuất bản phải từ 1900 đến " + namHienTai + "!");
+    public String getNgayNhap() { return ngayNhap; }
+    public void setNgayNhap(String ngayNhap) { this.ngayNhap = ngayNhap; }
+
+    public double getDonGia() { return donGia; }
+    public void setDonGia(double donGia) {
+        if (donGia < 0) {
+            throw new IllegalArgumentException("Đơn giá không được âm!");
         }
-        this.namXuatBan = namXuatBan;
+        this.donGia = donGia;
     }
 
     public int getSoLuong() { return soLuong; }
@@ -49,20 +51,15 @@ public abstract class Sach implements ITinhTien {
         this.soLuong = soLuong;
     }
 
-    public double getDonGia() { return donGia; }
-    public void setDonGia(double donGia) {
-        if (donGia < 0) {
-            throw new IllegalArgumentException("Đơn giá không được âm!");
-        }
-        this.donGia = donGia;
+    // Phương thức nhập thông tin trừu tượng theo yêu cầu đề
+    public abstract void nhapThongTin(Scanner sc);
+
+    // Phương thức hiển thị thông tin
+    public void hienThiThongTin() {
+        System.out.printf("Mã: %-6s | Tên: %-20s | NXB: %-15s | Ngày nhập: %-10s | Đơn giá: %,.0f | SL: %-3d",
+                maSach, tenSach, nhaXuatBan, ngayNhap, donGia, soLuong);
     }
 
-    // Định dạng dòng để ghi vào file SACH.TXT
+    // Định dạng dòng để ghi file SACH.TXT
     public abstract String toFileString();
-
-    @Override
-    public String toString() {
-        return String.format("Mã: %-6s | Tên: %-20s | NXB: %-15s | Năm: %d | SL: %-3d | Đơn giá: %,.0f",
-                maSach, tenSach, nhaXuatBan, namXuatBan, soLuong, donGia);
-    }
 }

@@ -1,5 +1,7 @@
 package quanlisachthuvien;
 
+import java.util.Scanner;
+
 public class SachThamKhao extends Sach {
     private double thue;
 
@@ -7,9 +9,9 @@ public class SachThamKhao extends Sach {
         super();
     }
 
-    public SachThamKhao(String maSach, String tenSach, String nhaXuatBan, int namXuatBan,
-                        int soLuong, double donGia, double thue) {
-        super(maSach, tenSach, nhaXuatBan, namXuatBan, soLuong, donGia);
+    public SachThamKhao(String maSach, String tenSach, String nhaXuatBan, String ngayNhap,
+                        double donGia, int soLuong, double thue) {
+        super(maSach, tenSach, nhaXuatBan, ngayNhap, donGia, soLuong);
         setThue(thue);
     }
 
@@ -22,20 +24,32 @@ public class SachThamKhao extends Sach {
     }
 
     @Override
+    public void nhapThongTin(Scanner sc) {
+        System.out.print("Mã sách: "); setMaSach(sc.nextLine().trim());
+        System.out.print("Tên sách: "); setTenSach(sc.nextLine().trim());
+        System.out.print("Nhà xuất bản: "); setNhaXuatBan(sc.nextLine().trim());
+        System.out.print("Ngày nhập (dd/MM/yyyy): "); setNgayNhap(sc.nextLine().trim());
+        System.out.print("Đơn giá: "); setDonGia(Double.parseDouble(sc.nextLine().trim()));
+        System.out.print("Số lượng: "); setSoLuong(Integer.parseInt(sc.nextLine().trim()));
+        System.out.print("Thuế: "); setThue(Double.parseDouble(sc.nextLine().trim()));
+    }
+
+    @Override
     public double tinhThanhTien() {
         return getSoLuong() * getDonGia() + thue;
     }
 
     @Override
-    public String toFileString() {
-        return String.format("STK;%s;%s;%s;%d;%d;%.0f;%.0f",
-                getMaSach(), getTenSach(), getNhaXuatBan(), getNamXuatBan(),
-                getSoLuong(), getDonGia(), thue);
+    public void hienThiThongTin() {
+        System.out.print("[STK] ");
+        super.hienThiThongTin();
+        System.out.printf(" | Thuế: %,.0f | Thành tiền: %,.0f VNĐ%n", thue, tinhThanhTien());
     }
 
     @Override
-    public String toString() {
-        return "[STK] " + super.toString() +
-                String.format(" | Thuế: %,.0f | Thành tiền: %,.0f VNĐ", thue, tinhThanhTien());
+    public String toFileString() {
+        return String.format("STK;%s;%s;%s;%s;%.0f;%d;%.0f",
+                getMaSach(), getTenSach(), getNhaXuatBan(), getNgayNhap(),
+                getDonGia(), getSoLuong(), thue);
     }
 }

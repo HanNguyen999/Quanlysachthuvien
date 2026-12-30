@@ -3,15 +3,28 @@ package quanlisachthuvien;
 import java.io.*;
 import java.util.ArrayList;
 import java.util.NoSuchElementException;
+import java.util.Scanner;
 
 public class DSSach {
     private ArrayList<Sach> danhSach = new ArrayList<>();
 
-    public ArrayList<Sach> getDanhSach() {
-        return danhSach;
+    public void themSach(Sach s) {
+        if (timTheoMa(s.getMaSach()) != null) {
+            throw new IllegalArgumentException("Mã sách '" + s.getMaSach() + "' đã tồn tại!");
+        }
+        danhSach.add(s);
     }
 
-    // Kiểm tra mã sách tồn tại
+    public void hienThiDanhSach() {
+        if (danhSach.isEmpty()) {
+            System.out.println(">> Danh sách sách hiện đang trống.");
+            return;
+        }
+        for (Sach s : danhSach) {
+            s.hienThiThongTin();
+        }
+    }
+
     public Sach timTheoMa(String maSach) {
         for (Sach s : danhSach) {
             if (s.getMaSach().equalsIgnoreCase(maSach.trim())) {
@@ -21,16 +34,7 @@ public class DSSach {
         return null;
     }
 
-    // Thêm sách (kiểm tra trùng mã)
-    public void themSach(Sach s) {
-        if (timTheoMa(s.getMaSach()) != null) {
-            throw new IllegalArgumentException("Mã sách '" + s.getMaSach() + "' đã tồn tại!");
-        }
-        danhSach.add(s);
-    }
-
-    // Xóa sách (ném ngoại lệ nếu không tìm thấy)
-    public void xoaSach(String maSach) {
+    public void xoaTheoMa(String maSach) {
         Sach s = timTheoMa(maSach);
         if (s == null) {
             throw new NoSuchElementException("Không tìm thấy sách có mã: " + maSach);
@@ -38,46 +42,49 @@ public class DSSach {
         danhSach.remove(s);
     }
 
-    // Sửa thông tin chung của sách
-    public void suaSach(String maSach, String tenMoi, String nxbMoi, int namMoi, int slMoi, double giaMoi) {
+    public void capNhatTheoMa(String maSach, Scanner sc) {
         Sach s = timTheoMa(maSach);
         if (s == null) {
             throw new NoSuchElementException("Không tìm thấy sách có mã: " + maSach);
         }
-        s.setTenSach(tenMoi);
-        s.setNhaXuatBan(nxbMoi);
-        s.setNamXuatBan(namMoi);
-        s.setSoLuong(slMoi);
-        s.setDonGia(giaMoi);
+        System.out.print("Tên sách mới: "); s.setTenSach(sc.nextLine().trim());
+        System.out.print("Nhà xuất bản mới: "); s.setNhaXuatBan(sc.nextLine().trim());
+        System.out.print("Ngày nhập mới (dd/MM/yyyy): "); s.setNgayNhap(sc.nextLine().trim());
+        System.out.print("Đơn giá mới: "); s.setDonGia(Double.parseDouble(sc.nextLine().trim()));
+        System.out.print("Số lượng mới: "); s.setSoLuong(Integer.parseInt(sc.nextLine().trim()));
+
+        if (s instanceof SachGiaoKhoa sgk) {
+            System.out.print("Tình trạng mới (moi/cu): ");
+            sgk.setTinhTrang(sc.nextLine().trim());
+        } else if (s instanceof SachThamKhao stk) {
+            System.out.print("Thuế mới: ");
+            stk.setThue(Double.parseDouble(sc.nextLine().trim()));
+        }
     }
 
-    // Hiển thị tất cả sách (áp dụng đa hình qua toString())
-    public void hienThiTatCa() {
-        if (danhSach.isEmpty()) {
-            System.out.println(">> Danh sách sách hiện đang trống.");
-            return;
-        }
+    public double tinhTongThanhTien() {
+        double tong = 0;
         for (Sach s : danhSach) {
-            System.out.println(s.toString());
+            tong += s.tinhThanhTien();
         }
+        return tong;
     }
 
-    // Thống kê tổng tiền từng loại và tổng tất cả
-    public void thongKeTongTien() {
-        double tongSGK = 0, tongSTK = 0;
+    public void thongKeSoLuong() {
+        int soSGK = 0, soSTK = 0;
         for (Sach s : danhSach) {
             if (s instanceof SachGiaoKhoa) {
-                tongSGK += s.tinhThanhTien();
+                soSGK++;
             } else if (s instanceof SachThamKhao) {
-                tongSTK += s.tinhThanhTien();
+                soSTK++;
             }
         }
-        System.out.printf(">> Tổng tiền Sách giáo khoa : %,.0f VNĐ%n", tongSGK);
-        System.out.printf(">> Tổng tiền Sách tham khảo : %,.0f VNĐ%n", tongSTK);
-        System.out.printf(">> TỔNG TIỀN TẤT CẢ SÁCH    : %,.0f VNĐ%n", (tongSGK + tongSTK));
+        System.out.println(">> Số lượng đầu Sách giáo khoa : " + soSGK);
+        System.out.println(">> Số lượng đầu Sách tham khảo : " + soSTK);
+        System.out.println(">> Tổng số đầu sách            : " + danhSach.size());
     }
 
-    // Tính trung bình cộng đơn giá sách tham khảo
+    // Bổ sung theo Cột 3 Danhgiahocphanlthdt.docx: Trung bình đơn giá sách tham khảo
     public double tinhTBDonGiaSTK() {
         double tongDonGia = 0;
         int dem = 0;
@@ -93,12 +100,12 @@ public class DSSach {
         return tongDonGia / dem;
     }
 
-    // Xuất sách giáo khoa theo nhà xuất bản
+    // Bổ sung theo Cột 3 Danhgiahocphanlthdt.docx: Xuất sách giáo khoa theo nhà xuất bản
     public void xuatSGKTheoNXB(String nxb) {
         boolean timThay = false;
         for (Sach s : danhSach) {
             if (s instanceof SachGiaoKhoa && s.getNhaXuatBan().equalsIgnoreCase(nxb.trim())) {
-                System.out.println(s);
+                s.hienThiThongTin();
                 timThay = true;
             }
         }
@@ -107,7 +114,6 @@ public class DSSach {
         }
     }
 
-    // Ghi dữ liệu vào file SACH.TXT bằng FileWriter, BufferedWriter
     public void ghiFile(String tenFile) throws IOException {
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(tenFile))) {
             for (Sach s : danhSach) {
@@ -117,7 +123,6 @@ public class DSSach {
         }
     }
 
-    // Đọc dữ liệu từ file SACH.TXT bằng FileReader, BufferedReader và kiểm tra dữ liệu
     public void docFile(String tenFile) throws IOException {
         danhSach.clear();
         File file = new File(tenFile);
@@ -136,23 +141,20 @@ public class DSSach {
                 try {
                     String[] p = line.split(";");
                     if (p.length != 8) {
-                        throw new IllegalArgumentException("Sai số lượng trường dữ liệu (cần 8 trường).");
+                        throw new IllegalArgumentException("Sai số lượng trường (cần 8 trường).");
                     }
-
                     String loai = p[0].trim();
                     String ma = p[1].trim();
                     String ten = p[2].trim();
                     String nxb = p[3].trim();
-                    int nam = Integer.parseInt(p[4].trim());
-                    int sl = Integer.parseInt(p[5].trim());
-                    double gia = Double.parseDouble(p[6].trim());
+                    String ngay = p[4].trim();
+                    double gia = Double.parseDouble(p[5].trim());
+                    int sl = Integer.parseInt(p[6].trim());
 
                     if (loai.equalsIgnoreCase("SGK")) {
-                        String tinhTrang = p[7].trim();
-                        themSach(new SachGiaoKhoa(ma, ten, nxb, nam, sl, gia, tinhTrang));
+                        themSach(new SachGiaoKhoa(ma, ten, nxb, ngay, gia, sl, p[7].trim()));
                     } else if (loai.equalsIgnoreCase("STK")) {
-                        double thue = Double.parseDouble(p[7].trim());
-                        themSach(new SachThamKhao(ma, ten, nxb, nam, sl, gia, thue));
+                        themSach(new SachThamKhao(ma, ten, nxb, ngay, gia, sl, Double.parseDouble(p[7].trim())));
                     } else {
                         throw new IllegalArgumentException("Loại sách không hợp lệ: " + loai);
                     }
