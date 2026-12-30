@@ -72,19 +72,20 @@ public class DSSach {
 
     public void thongKeSoLuong() {
         int soSGK = 0, soSTK = 0;
+        double tongSGK = 0, tongSTK = 0;
         for (Sach s : danhSach) {
             if (s instanceof SachGiaoKhoa) {
                 soSGK++;
+                tongSGK += s.tinhThanhTien();
             } else if (s instanceof SachThamKhao) {
                 soSTK++;
+                tongSTK += s.tinhThanhTien();
             }
         }
-        System.out.println(">> Số lượng đầu Sách giáo khoa : " + soSGK);
-        System.out.println(">> Số lượng đầu Sách tham khảo : " + soSTK);
-        System.out.println(">> Tổng số đầu sách            : " + danhSach.size());
+        System.out.printf(">> Sách giáo khoa : %d đầu sách | Tổng tiền: %,.0f VNĐ%n", soSGK, tongSGK);
+        System.out.printf(">> Sách tham khảo : %d đầu sách | Tổng tiền: %,.0f VNĐ%n", soSTK, tongSTK);
+        System.out.printf(">> TỔNG TẤT CẢ    : %d đầu sách | Tổng tiền: %,.0f VNĐ%n", danhSach.size(), (tongSGK + tongSTK));
     }
-
-    // Bổ sung theo Cột 3 Danhgiahocphanlthdt.docx: Trung bình đơn giá sách tham khảo
     public double tinhTBDonGiaSTK() {
         double tongDonGia = 0;
         int dem = 0;
